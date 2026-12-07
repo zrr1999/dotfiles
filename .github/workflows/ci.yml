@@ -55,7 +55,7 @@ jobs:
           cd "$HOME"
           zsh -ic '
             [[ "$MISE_SHELL" == zsh ]] || exit 1
-            for tool in gitleaks node opencode pnpm prek ruff ty uv vp; do
+            for tool in gitleaks node pnpm prek ruff ty uv vp; do
               [[ "$(command -v "$tool")" == "$(mise which "$tool")" ]] || exit 1
               "$tool" --version || exit 1
             done

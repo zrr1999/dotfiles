@@ -62,7 +62,7 @@ PATH="/usr/bin:/bin:$PATH" curl -fLo /tmp/yadm https://github.com/TheLocehiliosa
 
 - 基础系统包：macOS 走 `brew`，Arch Linux 走 `pacman`，Ubuntu 走 `apt`
 - 通用 CLI 由 Nix 的 `dotfiles-cli` profile 安装。
-- 开发工具由 mise 管理，包括 Node.js、pnpm、Vite+、OpenCode、uv、prek、Ruff、ty 和 Gitleaks。
+- 开发工具由 mise 管理，包括 Node.js、pnpm、Vite+、uv、prek、Ruff、ty 和 Gitleaks。
 - 其余 Python CLI 通过 `uv tool` 安装。
 - Rust CLI：用 `rustup` 准备 `cargo`，优先 `cargo-binstall`
 - 独立二进制：`nexttrace` 直接从 release 下载
