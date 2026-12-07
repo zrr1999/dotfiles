@@ -61,11 +61,33 @@ PATH="/usr/bin:/bin:$PATH" curl -fLo /tmp/yadm https://github.com/TheLocehiliosa
 ## 工具安装
 
 - 基础系统包：macOS 走 `brew`，Arch Linux 走 `pacman`，Ubuntu 走 `apt`
-- 通用 CLI：统一走 `x env use`
-- Python CLI：统一走 `uv tool`
+- 通用 CLI 由 Nix 的 `dotfiles-cli` profile 安装。
+- 开发工具由 mise 管理，包括 Node.js、pnpm、Vite+、OpenCode、uv、prek、Ruff、ty 和 Gitleaks。
+- 其余 Python CLI 通过 `uv tool` 安装。
 - Rust CLI：用 `rustup` 准备 `cargo`，优先 `cargo-binstall`
-- Node.js tooling：统一由 Vite+ 管理 Node.js、pnpm 和全局包
 - 独立二进制：`nexttrace` 直接从 release 下载
+
+### mise 与项目版本
+
+交互式 zsh 在设置好 `PATH` 后激活 mise。进入项目时，`mise.toml` 中指定的版本优先，
+离开后恢复 [全局默认版本](.config/mise/config.toml)。`pre-commit` 是 `prek` 的兼容别名。
+更新配置后运行 `exec zsh -l`，避免旧 shell 保留原来的 `uvx` 别名。
+
+```bash
+mise ls --current
+mise which prek
+prek --version
+```
+
+脚本和 CI 用 `mise exec -- <命令>`，无需加载 `.zshrc`。升级全局工具时，修改
+`~/.config/mise/config.toml`，然后同步三个平台的锁文件和本机安装。
+
+```bash
+mise lock --global --platform macos-arm64,linux-arm64,linux-x64
+mise install --cd "$HOME" --locked
+```
+
+将 `config.toml`、`mise.lock` 和 `locks/` 中的依赖锁一起纳入 yadm。
 
 ## 凭据与 fnox
 

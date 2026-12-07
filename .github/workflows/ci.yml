@@ -48,12 +48,19 @@ jobs:
           test ! -e "$HOME/.github"
           test ! -e "$HOME/README.md"
           command -v zsh
-          command -v uv
+          command -v mise
           command -v fnox
           command -v age-keygen
           git config --global --get init.defaultBranch | grep -qx main
-          zsh -ic 'alias prek | command grep -q "uvx prek"'
+          cd "$HOME"
+          zsh -ic '
+            [[ "$MISE_SHELL" == zsh ]] || exit 1
+            for tool in gitleaks node opencode pnpm prek ruff ty uv vp; do
+              [[ "$(command -v "$tool")" == "$(mise which "$tool")" ]] || exit 1
+              "$tool" --version || exit 1
+            done
+          '
           zsh -ic 'alias git >/dev/null 2>&1 && exit 1 || exit 0'
           zsh -ic 'case ":$PATH:" in *":$PNPM_HOME/bin:"*) ;; *) exit 1 ;; esac'
           zsh -ic 'case ":$PATH:" in *":$PNPM_HOME:"*) ;; *) exit 1 ;; esac'
-          uvx prek run -a --show-diff-on-failure
+          mise exec -- prek run --cd "$GITHUB_WORKSPACE" -a --show-diff-on-failure

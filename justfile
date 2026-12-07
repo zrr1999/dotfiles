@@ -21,7 +21,7 @@ pull:
 
 # 运行仓库校验
 verify:
-    uvx prek run -a
+    mise exec -- prek run -a
 
 # 仅求值统一的用户 CLI flake
 nix-check:

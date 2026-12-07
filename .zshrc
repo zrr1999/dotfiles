@@ -81,11 +81,6 @@ export MODULAR_HOME="$HOME/.modular"
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/.local/lib/arch-mojo
 export PATH=$PATH:$HOME/.modular/pkg/packages.modular.com_max/bin/
 
-# Vite+ is the single Node.js and package-manager entrypoint.
-if [[ -f "$HOME/.vite-plus/env" ]]; then
-  source "$HOME/.vite-plus/env"
-fi
-
 # zsh-defer eval "$(atuin init zsh --disable-up-arrow)"
 if [[ -o interactive ]] && command -v ssh-add >/dev/null 2>&1 && [[ -n "${SSH_AUTH_SOCK:-}" ]]; then
   # Avoid recursively scanning ~/.ssh on every shell startup.
@@ -101,4 +96,11 @@ fi
 if command -v fnox >/dev/null 2>&1; then
   eval "$(fnox activate zsh)"
   eval "$(fnox hook-env -s zsh)"
+fi
+
+# Activate after other PATH changes so project tools take precedence.
+if [[ -x "$HOME/.local/bin/mise" ]]; then
+  eval "$("$HOME/.local/bin/mise" activate zsh)"
+elif command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
 fi

@@ -42,37 +42,22 @@ configure_yadm_ignores() {
   fi
 }
 
-ensure_uv() {
+install_mise_tools() {
+  local minimum=2026.12.5 current
   export PATH="$HOME/.local/bin:$PATH"
 
-  if command -v uv >/dev/null 2>&1; then
-    echo "uv is already installed"
-    return
+  current=$(mise --version 2>/dev/null | cut -d' ' -f1)
+  if [[ -z "$current" ]] || ! printf '%s\n' "$minimum" "$current" | sort -VC; then
+    echo "Installing mise $minimum..."
+    (
+      set -o pipefail
+      curl -fsSL https://mise.run | MISE_VERSION="$minimum" sh
+    ) || exit 1
+    hash -r
   fi
 
-  echo "Installing uv..."
-  curl -LsSf https://astral.sh/uv/install.sh | sh
-}
-
-ensure_vite_plus() {
-  if [[ ! -f "$HOME/.vite-plus/env" ]]; then
-    echo "Installing Vite+..."
-    curl -fsSL https://vite.plus | VP_HOME="$HOME/.vite-plus" bash
-  fi
-
-  if [[ ! -f "$HOME/.vite-plus/env" ]]; then
-    echo "error: Vite+ did not create its shell environment" >&2
-    exit 1
-  fi
-
-  source "$HOME/.vite-plus/env"
-  if ! command -v vp >/dev/null 2>&1; then
-    echo "error: Vite+ shell environment does not expose vp" >&2
-    exit 1
-  fi
-
-  vp env setup || exit 1
-  vp env on || exit 1
+  # A bootstrap launched inside a project should still install the home toolchain.
+  mise install --cd "$HOME" --locked || exit 1
 }
 
 ensure_nix() {
@@ -172,36 +157,6 @@ set_git_gpg_program() {
   fi
 }
 
-setup_pnpm_home() {
-  local pnpm_bin_dir
-
-  if [[ -z "${PNPM_HOME:-}" ]]; then
-    if [[ "$OSTYPE" == "darwin"* ]]; then
-      PNPM_HOME="$HOME/Library/pnpm"
-    else
-      PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
-    fi
-  fi
-
-  export PNPM_HOME
-  mkdir -p "$PNPM_HOME"
-
-  # pnpm 11 uses PNPM_HOME/bin for new global shims; older installs used
-  # PNPM_HOME directly. Keep both during migration and prefer the new layout.
-  for pnpm_bin_dir in "$PNPM_HOME" "$PNPM_HOME/bin"; do
-    case ":$PATH:" in
-      *":$pnpm_bin_dir:"*) ;;
-      *) export PATH="$pnpm_bin_dir:$PATH" ;;
-    esac
-  done
-}
-
-install_node_tooling() {
-  setup_pnpm_home
-  ensure_vite_plus
-  vp install -g opencode-ai || exit 1
-}
-
 get_nexttrace_platform() {
   local os arch
   case "$(uname -s)" in
@@ -271,7 +226,7 @@ install_uv_tool_if_missing() {
     return
   fi
 
-  uv tool install "$package"
+  mise exec --cd "$HOME" -- uv tool install "$package" || exit 1
 }
 
 install_rust_tools() {
@@ -305,11 +260,10 @@ install_rust_tools() {
 
 install_misc_tooling() {
   install_nix_cli_packages
-  ensure_uv
+  install_mise_tools
   install_nexttrace_if_missing
   install_by_uv
   install_rust_tools
-  install_node_tooling
 
   if command -v git-lfs >/dev/null 2>&1; then
     git lfs install

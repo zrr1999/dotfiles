@@ -25,11 +25,8 @@ alias top='btm'                       # 使用 bottom 替换 top
 alias du='dust'                       # 使用 dust 替换 du
 alias df='duf'                        # 使用 duf 替换 df
 
-# uvx 按需运行（不全局安装）
-alias prek='uvx prek'
-alias pre-commit='uvx prek'
-alias ty='uvx ty'
-alias ruff='uvx ruff'
+# 兼容旧命令，跟随当前项目的 prek 版本
+alias pre-commit='prek'
 
 # 复杂命令别名
 # 树形显示目录结构（使用 lsd）
