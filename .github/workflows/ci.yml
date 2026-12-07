@@ -47,6 +47,7 @@ jobs:
           test -f "$HOME/.config/yadm/bootstrap"
           test ! -e "$HOME/.github"
           test ! -e "$HOME/README.md"
+          test ! -e "$HOME/mise.toml"
           command -v zsh
           command -v mise
           command -v fnox
@@ -65,4 +66,4 @@ jobs:
           zsh -ic 'alias git >/dev/null 2>&1 && exit 1 || exit 0'
           zsh -ic 'case ":$PATH:" in *":$PNPM_HOME/bin:"*) ;; *) exit 1 ;; esac'
           zsh -ic 'case ":$PATH:" in *":$PNPM_HOME:"*) ;; *) exit 1 ;; esac'
-          mise exec -- prek run --cd "$GITHUB_WORKSPACE" -a --show-diff-on-failure
+          mise run --cd "$GITHUB_WORKSPACE" verify

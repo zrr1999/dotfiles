@@ -1,0 +1,33 @@
+[tasks.default]
+description = "列出可用任务"
+run = "mise tasks"
+
+[tasks.install]
+description = "执行 yadm bootstrap"
+run = "yadm bootstrap"
+
+[tasks.pull]
+description = "仅拉取最新 dotfiles"
+run = "yadm pull --rebase"
+
+[tasks.update]
+description = "拉取最新配置并重新应用"
+run = [{ task = "pull" }, { task = "install" }]
+
+[tasks.verify]
+description = "检查任务定义并运行所有 prek 检查"
+run = ["mise tasks validate", "prek run --all-files --show-diff-on-failure"]
+
+[tasks.nix-check]
+description = "对所有支持的平台求值 CLI flake"
+dir = ".config/nixfiles"
+run = "nix flake check --all-systems --no-build --no-update-lock-file path:."
+
+[tasks.nix-build]
+description = "构建当前平台的 CLI profile，不安装"
+dir = ".config/nixfiles"
+run = "nix build --no-link --no-update-lock-file path:.#dotfiles-cli"
+
+[tasks.nix-verify]
+description = "先对所有平台求值，再构建当前平台的 CLI profile"
+run = [{ task = "nix-check" }, { task = "nix-build" }]

@@ -6,12 +6,12 @@
 
 `yadm` 继续管理所有 dotfiles。`~/.config/nixfiles` 只是原 x-cmd 用户程序清单的 Nix 替代，不包含设备模型、Home Manager、nix-darwin 或 NixOS 配置。
 
-可用以下命令只做求值或构建验证：
+在普通 Git checkout 里，以下命令只做求值或构建验证。
 
 ```bash
-just nix-check
-just nix-build
-just nix-verify
+mise run nix-check
+mise run nix-build
+mise run nix-verify
 ```
 
 实际安装由 yadm bootstrap 创建的 `dotfiles-cli` 用户 profile 完成；Nix 不接管任何系统或 dotfiles 配置。
@@ -110,16 +110,18 @@ fnox exec --profile PROFILE -- command
 
 ## 仓库内常用命令
 
-clone 后进入仓库根目录：
+在普通 Git checkout 中运行 `mise tasks` 查看任务。yadm 会排除仓库根目录的
+`mise.toml`，避免把维护任务加载到主目录和其他项目。首次运行前请先审阅任务定义。
 
-- `just` / `just --list`：查看可用任务
-- `just install`：重新执行 `yadm bootstrap`
-- `just update`：拉取最新配置并重新应用
-- `just pull`：只拉取，不执行 bootstrap
-- `just verify`：运行脚本语法检查和 `prek`
-- `just nix-check`：对用户 CLI flake 做全平台求值
-- `just nix-build`：构建当前平台的 CLI profile，不安装
-- `just nix-verify`：依次执行全平台求值与当前平台构建
+| 命令 | 用途 |
+| --- | --- |
+| `mise run install` | 重新执行 `yadm bootstrap` |
+| `mise run update` | 拉取最新配置并重新应用 |
+| `mise run pull` | 只拉取 dotfiles |
+| `mise run verify` | 校验任务定义，运行所有 prek 检查 |
+| `mise run nix-check` | 对用户 CLI flake 做全平台求值 |
+| `mise run nix-build` | 构建当前平台的 CLI profile，不安装 |
+| `mise run nix-verify` | 依次执行全平台求值与当前平台构建 |
 
 ## 平台说明
 
@@ -139,13 +141,14 @@ clone 后进入仓库根目录：
 - `.config/zsh/.aliases.zsh`：常用别名
 - `.config/zsh/.functions.zsh`：常用 shell 函数
 - `.gitconfig##template`：Git 模板配置
-- `justfile`：仓库内维护命令
+- `.config/mise/config.toml`：全局工具版本
+- `mise.toml`：仓库内维护任务
 - `prek.toml`：仓库校验配置
 
 ## 验证与排障
 
 ```bash
-just verify
+mise run verify
 ```
 
 CI 会在临时 `$HOME` 和 XDG 目录里执行 `install.sh`，确认 yadm 安装后的 shell、Git 配置和 `prek` 校验入口生效。

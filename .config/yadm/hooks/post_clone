@@ -82,7 +82,7 @@ remove_unused_files() {
 !/LICENSE
 !/.gitignore
 !/install.sh
-!/justfile
+!/mise.toml
 !/prek.toml
 !/.github
 !/.github/**
