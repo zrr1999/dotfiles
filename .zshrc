@@ -51,22 +51,11 @@ for file in $HOME/.config/zsh/dotconfig/.*; do
   fi
 done
 
-# pnpm 11 uses PNPM_HOME/bin for new global shims; older installs used
-# PNPM_HOME directly. Keep both during migration and prefer the new layout.
-if [[ -z "${PNPM_HOME:-}" ]]; then
-  if [[ "$OSTYPE" == darwin* ]]; then
-    export PNPM_HOME="$HOME/Library/pnpm"
-  else
-    export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
-  fi
-fi
-for pnpm_bin_dir in "$PNPM_HOME" "$PNPM_HOME/bin"; do
-  case ":$PATH:" in
-    *":$pnpm_bin_dir:"*) ;;
-    *) export PATH="$pnpm_bin_dir:$PATH" ;;
-  esac
-done
-unset pnpm_bin_dir
+source "$HOME/.config/npm/pnpm-home.sh"
+# Prefer pnpm's current bin directory over inherited Vite+ shims and older globals.
+pnpm_dirs=("$PNPM_HOME/bin" "$PNPM_HOME")
+path=("${pnpm_dirs[@]}" "${(@)path:|pnpm_dirs}")
+unset pnpm_dirs
 
 export STARSHIP_CONFIG="$HOME/.config/starship.toml"
 

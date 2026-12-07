@@ -60,6 +60,13 @@ install_mise_tools() {
   mise install --cd "$HOME" --locked || exit 1
 }
 
+install_vite_plus() {
+  source "$HOME/.config/npm/pnpm-home.sh" || exit 1
+  if [[ ! -x "$PNPM_HOME/bin/vp" ]]; then
+    PATH="$PNPM_HOME/bin:$PATH" mise exec --cd "$HOME" -- pnpm add --global vite-plus@1.9.0 || exit 1
+  fi
+}
+
 ensure_nix() {
   if command -v nix >/dev/null 2>&1; then
     return
@@ -261,6 +268,7 @@ install_rust_tools() {
 install_misc_tooling() {
   install_nix_cli_packages
   install_mise_tools
+  install_vite_plus
   install_nexttrace_if_missing
   install_by_uv
   install_rust_tools
