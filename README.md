@@ -81,8 +81,12 @@ vp env which pnpm
 prek --version
 ```
 
-脚本和 CI 用 `mise exec -- <命令>` 调用 mise 管理的工具。独立脚本需要 pnpm 时，
-先加载 `. "$HOME/.vite-plus/env"`。升级 mise 管理的全局工具时，修改
+bootstrap 会把[脚本环境](.config/zsh/.script-env.zsh)的加载入口追加到现有的
+`~/.zshenv` 和 `~/.zprofile`。非交互式 `zsh -c` 和 `zsh -lc` 通过 mise 的 shim
+选择 Node.js，通过 Vite+ 选择 pnpm。其他 shell 可以加载 `. "$HOME/.vite-plus/env"`，
+再用 `mise exec -- <命令>` 运行项目工具。
+
+升级 mise 管理的全局工具时，修改
 `~/.config/mise/config.toml`，然后同步三个平台的锁文件和本机安装。
 
 ```bash

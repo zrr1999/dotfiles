@@ -289,13 +289,23 @@ install_misc_tooling() {
   fi
 }
 
+append_zsh_line() {
+  local file=$1 line=$2
+  if [[ ! -f "$file" ]] || ! grep -Fqx -- "$line" "$file"; then
+    printf '\n%s\n' "$line" >>"$file" || exit 1
+  fi
+}
+
 config_zsh() {
   zsh -cl -- '(source "$HOME/.config/zsh/.zi.zsh" && @zi-scheduler burst) || true'
-  # setup .zprofile
   if [[ ! -f $HOME/.zprofile ]]; then
-    touch "$HOME/.zprofile"
-    echo "emulate sh -c 'source /etc/profile'" | tee -a "$HOME/.zprofile"
+    echo "emulate sh -c 'source /etc/profile'" >"$HOME/.zprofile" || exit 1
   fi
+
+  # Login shells need the tool paths after /etc/zprofile and Homebrew.
+  local script_env='[[ ! -r ~/.config/zsh/.script-env.zsh ]] || source ~/.config/zsh/.script-env.zsh'
+  append_zsh_line "$HOME/.zshenv" "[[ -o login ]] || $script_env"
+  append_zsh_line "$HOME/.zprofile" "$script_env"
 }
 
 if [[ -n "$GITHUB_ACTIONS" ]]; then

@@ -69,4 +69,13 @@ jobs:
           zsh -ic 'alias git >/dev/null 2>&1 && exit 1 || exit 0'
           zsh -ic 'case ":$PATH:" in *":$PNPM_HOME/bin:"*) ;; *) exit 1 ;; esac'
           zsh -ic 'case ":$PATH:" in *":$PNPM_HOME:"*) ;; *) exit 1 ;; esac'
+          for mode in -c -lc; do
+            MISE_SHELL=zsh PATH=/usr/bin:/bin zsh "$mode" '
+              expected_node=$(mise which node) || exit 1
+              [[ "$(node -p process.execPath)" == "$expected_node" ]] || exit 1
+              [[ "$(command -v pnpm)" == "$HOME/.vite-plus/bin/pnpm" ]] || exit 1
+              [[ "$(vp env exec -- node -p process.execPath)" == "$expected_node" ]] || exit 1
+              pnpm --version
+            '
+          done
           mise run --cd "$GITHUB_WORKSPACE" verify
