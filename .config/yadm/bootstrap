@@ -60,12 +60,23 @@ install_mise_tools() {
   mise install --cd "$HOME" --locked || exit 1
 }
 
-install_vite_plus() {
-  source "$HOME/.config/npm/pnpm-home.sh" || exit 1
-  if [[ ! -x "$PNPM_HOME/bin/vp" ]]; then
-    PATH="$PNPM_HOME/bin:$PATH" mise exec --cd "$HOME" -- pnpm add --global vite-plus@1.9.0 || exit 1
+install_vite_plus() (
+  cd "$HOME" || exit 1
+  set -o pipefail
+  export VP_HOME="$HOME/.vite-plus" VP_SELF_SETUP_NO_MODIFY_PATH=1
+  local vp="$VP_HOME/bin/vp" minimum=1.9.0 current
+
+  current=$("$vp" --version 2>/dev/null | awk 'NR == 1 { print $2 }')
+  if [[ -z "$current" || ! -f "$VP_HOME/env" ]] || ! printf '%s\n' "v$minimum" "$current" | sort -VC; then
+    curl -fsSL https://vite.plus | VP_VERSION="$minimum" VP_NODE_MANAGER=no VP_PM_MANAGER=no VP_PNPM_MANAGER=yes bash || exit 1
+  else
+    "$vp" env off node || exit 1
+    "$vp" env on pnpm || exit 1
   fi
-}
+
+  "$vp" env default pnpm@12.26.0 || exit 1
+  "$vp" env install pnpm
+)
 
 ensure_nix() {
   if command -v nix >/dev/null 2>&1; then
@@ -268,7 +279,7 @@ install_rust_tools() {
 install_misc_tooling() {
   install_nix_cli_packages
   install_mise_tools
-  install_vite_plus
+  install_vite_plus || exit 1
   install_nexttrace_if_missing
   install_by_uv
   install_rust_tools

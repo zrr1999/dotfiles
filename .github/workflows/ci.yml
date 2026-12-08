@@ -56,12 +56,15 @@ jobs:
           cd "$HOME"
           zsh -ic '
             [[ "$MISE_SHELL" == zsh ]] || exit 1
-            for tool in gitleaks node pnpm prek ruff ty uv; do
+            for tool in gitleaks node prek ruff ty uv; do
               [[ "$(command -v "$tool")" == "$(mise which "$tool")" ]] || exit 1
               "$tool" --version || exit 1
             done
-            [[ "$(command -v vp)" == "$PNPM_HOME/bin/vp" ]] || exit 1
-            vp --version
+            [[ "$(whence -p vp)" == "$HOME/.vite-plus/bin/vp" ]] || exit 1
+            [[ "$(command -v pnpm)" == "$HOME/.vite-plus/bin/pnpm" ]] || exit 1
+            [[ "$(vp env which node)" == "$(mise which node)" ]] || exit 1
+            [[ "$(vp env which pnpm)" == "$HOME/.vite-plus/"* ]] || exit 1
+            pnpm --version
           '
           zsh -ic 'alias git >/dev/null 2>&1 && exit 1 || exit 0'
           zsh -ic 'case ":$PATH:" in *":$PNPM_HOME/bin:"*) ;; *) exit 1 ;; esac'

@@ -51,8 +51,15 @@ for file in $HOME/.config/zsh/dotconfig/.*; do
   fi
 done
 
-source "$HOME/.config/npm/pnpm-home.sh"
-# Prefer pnpm's current bin directory over inherited Vite+ shims and older globals.
+# pnpm 11 uses PNPM_HOME/bin for new global shims; older installs used
+# PNPM_HOME directly. Keep both during migration and prefer the new layout.
+if [[ -z "${PNPM_HOME:-}" ]]; then
+  if [[ "$OSTYPE" == darwin* ]]; then
+    export PNPM_HOME="$HOME/Library/pnpm"
+  else
+    export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
+  fi
+fi
 pnpm_dirs=("$PNPM_HOME/bin" "$PNPM_HOME")
 path=("${pnpm_dirs[@]}" "${(@)path:|pnpm_dirs}")
 unset pnpm_dirs
@@ -69,6 +76,10 @@ fi
 export MODULAR_HOME="$HOME/.modular"
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/.local/lib/arch-mojo
 export PATH=$PATH:$HOME/.modular/pkg/packages.modular.com_max/bin/
+
+if [[ -f "$HOME/.vite-plus/env" ]]; then
+  source "$HOME/.vite-plus/env"
+fi
 
 # zsh-defer eval "$(atuin init zsh --disable-up-arrow)"
 if [[ -o interactive ]] && command -v ssh-add >/dev/null 2>&1 && [[ -n "${SSH_AUTH_SOCK:-}" ]]; then

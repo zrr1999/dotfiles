@@ -62,8 +62,8 @@ PATH="/usr/bin:/bin:$PATH" curl -fLo /tmp/yadm https://github.com/TheLocehiliosa
 
 - 基础系统包：macOS 走 `brew`，Arch Linux 走 `pacman`，Ubuntu 走 `apt`
 - 通用 CLI 由 Nix 的 `dotfiles-cli` profile 安装。
-- 开发工具由 mise 管理，包括 Node.js、pnpm、uv、prek、Ruff、ty 和 Gitleaks。
-- Vite+ CLI 由 pnpm 全局安装。bootstrap 只在缺少 `vp` 时安装，后续可用 `pnpm update -g vite-plus --latest` 升级。
+- mise 管理 Node.js、uv、prek、Ruff、ty 和 Gitleaks。
+- bootstrap 安装独立版 [Vite+ CLI](https://viteplus.dev/guide/global-cli)，由 `vp` 管理 pnpm。项目用 `package.json` 的 `packageManager` 固定版本，其他目录使用 bootstrap 设置的默认版本。
 - 其余 Python CLI 通过 `uv tool` 安装。
 - Rust CLI：用 `rustup` 准备 `cargo`，优先 `cargo-binstall`
 - 独立二进制：`nexttrace` 直接从 release 下载
@@ -77,10 +77,12 @@ PATH="/usr/bin:/bin:$PATH" curl -fLo /tmp/yadm https://github.com/TheLocehiliosa
 ```bash
 mise ls --current
 mise which prek
+vp env which pnpm
 prek --version
 ```
 
-脚本和 CI 用 `mise exec -- <命令>`，无需加载 `.zshrc`。升级全局工具时，修改
+脚本和 CI 用 `mise exec -- <命令>` 调用 mise 管理的工具。独立脚本需要 pnpm 时，
+先加载 `. "$HOME/.vite-plus/env"`。升级 mise 管理的全局工具时，修改
 `~/.config/mise/config.toml`，然后同步三个平台的锁文件和本机安装。
 
 ```bash

@@ -31,21 +31,21 @@ id = "bash-syntax"
 name = "bash syntax"
 language = "system"
 entry = "bash -c 'for file do bash -n \"$file\"; done' --"
-files = "^(install\\.sh|\\.config/npm/pnpm-home\\.sh|\\.config/yadm/(bootstrap|hooks/(post_clone|post_pull)))$"
+files = "^(install\\.sh|\\.config/yadm/(bootstrap|hooks/(post_clone|post_pull)))$"
 
 [[repos.hooks]]
 id = "zsh-syntax"
 name = "zsh syntax"
 language = "system"
 entry = "zsh -c 'for file do zsh -n \"$file\"; done' --"
-files = "^(\\.zshrc|\\.config/zsh/.*\\.zsh|\\.config/npm/pnpm-home\\.sh)$"
+files = "^(\\.zshrc|\\.config/zsh/.*\\.zsh)$"
 
 [[repos.hooks]]
 id = "shellcheck"
 name = "shellcheck"
 language = "system"
 entry = "uvx --from shellcheck-py shellcheck --exclude=SC1091"
-files = "^(install\\.sh|\\.config/npm/pnpm-home\\.sh|\\.config/yadm/(bootstrap|hooks/(post_clone|post_pull)))$"
+files = "^(install\\.sh|\\.config/yadm/(bootstrap|hooks/(post_clone|post_pull)))$"
 
 [[repos.hooks]]
 id = "forbid-npm-auth-token"
