@@ -7,5 +7,5 @@
 - Use extra caution around shell startup, bootstrap hooks, SSH, GPG, credentials, DNS, and machine-specific inventory.
 - Do not silently broaden privileges, rewrite trust settings, delete user data, or generalize this environment into a public template.
 - Keep this file short and global: it describes how agents should treat the managed home directory, not a catalog of repo contents.
-- Prefer `uvx`-backed aliases for `prek`, `ty`, and `ruff` when matching this environment.
+- Let mise resolve development tools. Keep aliases from shadowing project versions of `prek`, `ty`, and `ruff`.
 - Keep `git` as the original Git binary. Use `gix` explicitly when needed, but do not replace or alias `git`.

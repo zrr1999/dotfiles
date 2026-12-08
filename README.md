@@ -6,12 +6,12 @@
 
 `yadm` 继续管理所有 dotfiles。`~/.config/nixfiles` 只是原 x-cmd 用户程序清单的 Nix 替代，不包含设备模型、Home Manager、nix-darwin 或 NixOS 配置。
 
-可用以下命令只做求值或构建验证：
+在普通 Git checkout 里，以下命令只做求值或构建验证。
 
 ```bash
-just nix-check
-just nix-build
-just nix-verify
+mise run nix-check
+mise run nix-build
+mise run nix-verify
 ```
 
 实际安装由 yadm bootstrap 创建的 `dotfiles-cli` 用户 profile 完成；Nix 不接管任何系统或 dotfiles 配置。
@@ -61,11 +61,40 @@ PATH="/usr/bin:/bin:$PATH" curl -fLo /tmp/yadm https://github.com/TheLocehiliosa
 ## 工具安装
 
 - 基础系统包：macOS 走 `brew`，Arch Linux 走 `pacman`，Ubuntu 走 `apt`
-- 通用 CLI：统一走 `x env use`
-- Python CLI：统一走 `uv tool`
+- 通用 CLI 由 Nix 的 `dotfiles-cli` profile 安装。
+- mise 管理 Node.js、uv、prek、Ruff、ty 和 Gitleaks。
+- bootstrap 安装独立版 [Vite+ CLI](https://viteplus.dev/guide/global-cli)，由 `vp` 管理 pnpm。项目用 `package.json` 的 `packageManager` 固定版本，其他目录使用 bootstrap 设置的默认版本。
+- 其余 Python CLI 通过 `uv tool` 安装。
 - Rust CLI：用 `rustup` 准备 `cargo`，优先 `cargo-binstall`
-- Node.js tooling：统一由 Vite+ 管理 Node.js、pnpm 和全局包
 - 独立二进制：`nexttrace` 直接从 release 下载
+
+### mise 与项目版本
+
+交互式 zsh 在设置好 `PATH` 后激活 mise。进入项目时，`mise.toml` 中指定的版本优先，
+离开后恢复 [全局默认版本](.config/mise/config.toml)。`pre-commit` 是 `prek` 的兼容别名。
+更新配置后运行 `exec zsh -l`，避免旧 shell 保留原来的 `uvx` 别名。
+
+```bash
+mise ls --current
+mise which prek
+vp env which pnpm
+prek --version
+```
+
+bootstrap 会把[脚本环境](.config/zsh/.script-env.zsh)的加载入口追加到现有的
+`~/.zshenv` 和 `~/.zprofile`。非交互式 `zsh -c` 和 `zsh -lc` 通过 mise 的 shim
+选择 Node.js，通过 Vite+ 选择 pnpm。其他 shell 可以加载 `. "$HOME/.vite-plus/env"`，
+再用 `mise exec -- <命令>` 运行项目工具。
+
+升级 mise 管理的全局工具时，修改
+`~/.config/mise/config.toml`，然后同步三个平台的锁文件和本机安装。
+
+```bash
+mise lock --global --platform macos-arm64,linux-arm64,linux-x64
+mise install --cd "$HOME" --locked
+```
+
+将 `config.toml` 和 `mise.lock` 一起纳入 yadm。
 
 ## 凭据与 fnox
 
@@ -87,16 +116,18 @@ fnox exec --profile PROFILE -- command
 
 ## 仓库内常用命令
 
-clone 后进入仓库根目录：
+在普通 Git checkout 中运行 `mise tasks` 查看任务。yadm 会排除仓库根目录的
+`mise.toml`，避免把维护任务加载到主目录和其他项目。首次运行前请先审阅任务定义。
 
-- `just` / `just --list`：查看可用任务
-- `just install`：重新执行 `yadm bootstrap`
-- `just update`：拉取最新配置并重新应用
-- `just pull`：只拉取，不执行 bootstrap
-- `just verify`：运行脚本语法检查和 `prek`
-- `just nix-check`：对用户 CLI flake 做全平台求值
-- `just nix-build`：构建当前平台的 CLI profile，不安装
-- `just nix-verify`：依次执行全平台求值与当前平台构建
+| 命令 | 用途 |
+| --- | --- |
+| `mise run install` | 重新执行 `yadm bootstrap` |
+| `mise run update` | 拉取最新配置并重新应用 |
+| `mise run pull` | 只拉取 dotfiles |
+| `mise run verify` | 校验任务定义，运行所有 prek 检查 |
+| `mise run nix-check` | 对用户 CLI flake 做全平台求值 |
+| `mise run nix-build` | 构建当前平台的 CLI profile，不安装 |
+| `mise run nix-verify` | 依次执行全平台求值与当前平台构建 |
 
 ## 平台说明
 
@@ -116,13 +147,14 @@ clone 后进入仓库根目录：
 - `.config/zsh/.aliases.zsh`：常用别名
 - `.config/zsh/.functions.zsh`：常用 shell 函数
 - `.gitconfig##template`：Git 模板配置
-- `justfile`：仓库内维护命令
+- `.config/mise/config.toml`：全局工具版本
+- `mise.toml`：仓库内维护任务
 - `prek.toml`：仓库校验配置
 
 ## 验证与排障
 
 ```bash
-just verify
+mise run verify
 ```
 
 CI 会在临时 `$HOME` 和 XDG 目录里执行 `install.sh`，确认 yadm 安装后的 shell、Git 配置和 `prek` 校验入口生效。

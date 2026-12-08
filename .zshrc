@@ -60,13 +60,9 @@ if [[ -z "${PNPM_HOME:-}" ]]; then
     export PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm"
   fi
 fi
-for pnpm_bin_dir in "$PNPM_HOME" "$PNPM_HOME/bin"; do
-  case ":$PATH:" in
-    *":$pnpm_bin_dir:"*) ;;
-    *) export PATH="$pnpm_bin_dir:$PATH" ;;
-  esac
-done
-unset pnpm_bin_dir
+pnpm_dirs=("$PNPM_HOME/bin" "$PNPM_HOME")
+path=("${pnpm_dirs[@]}" "${(@)path:|pnpm_dirs}")
+unset pnpm_dirs
 
 export STARSHIP_CONFIG="$HOME/.config/starship.toml"
 
@@ -81,7 +77,6 @@ export MODULAR_HOME="$HOME/.modular"
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$HOME/.local/lib/arch-mojo
 export PATH=$PATH:$HOME/.modular/pkg/packages.modular.com_max/bin/
 
-# Vite+ is the single Node.js and package-manager entrypoint.
 if [[ -f "$HOME/.vite-plus/env" ]]; then
   source "$HOME/.vite-plus/env"
 fi
@@ -101,4 +96,11 @@ fi
 if command -v fnox >/dev/null 2>&1; then
   eval "$(fnox activate zsh)"
   eval "$(fnox hook-env -s zsh)"
+fi
+
+# Activate after other PATH changes so project tools take precedence.
+if [[ -x "$HOME/.local/bin/mise" ]]; then
+  eval "$("$HOME/.local/bin/mise" activate zsh)"
+elif command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
 fi
