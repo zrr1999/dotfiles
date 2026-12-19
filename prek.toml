@@ -1,3 +1,5 @@
+default_install_hook_types = ["pre-commit", "commit-msg"]
+
 [[repos]]
 repo = "builtin"
 hooks = [
@@ -18,7 +20,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/scop/pre-commit-shfmt"
-rev = "v3.13.1-1"
+rev = "v3.14.1-1"
 hooks = [
   { id = "shfmt", args = ["--write", "--indent=2", "--case-indent", "--binary-next-line"] },
 ]
@@ -53,3 +55,30 @@ name = "forbid npm auth token in managed config"
 language = "system"
 entry = "bash -c 'if rg --quiet -- \"_authToken[[:space:]]*=\" \"$@\"; then echo \"npm auth tokens belong in local ~/.npmrc\" >&2; exit 1; fi' --"
 files = "^\\.config/npm/npmrc$"
+
+[[repos]]
+repo = "local"
+hooks = [
+  {
+    id = "jactionlint",
+    name = "GitHub Actions correctness and security",
+    entry = "jactionlint --no-online --shellcheck=shellcheck",
+    language = "python",
+    additional_dependencies = ["jactionlint==2.4.0", "shellcheck-py==0.11.0.1"],
+    pass_filenames = false,
+    files = '^(\.github/|(.*/)?action\.ya?ml$|prek\.toml$)',
+    stages = ["pre-commit"],
+  },
+]
+
+[[repos]]
+repo = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev = "v1.31.1"
+hooks = [
+  { id = "zizmor", args = ["--offline", "--strict-collection", "--min-severity", "medium"], files = '^\.github/(?:workflows/.*\.ya?ml|actions/.*/action\.ya?ml)$', stages = ["pre-commit"] },
+]
+
+[[repos]]
+repo = "https://github.com/zendev-lab/zendev"
+rev = "66d020624b6d3e318c3e5c26acab29458998b74d"  # frozen: v0.6.0
+hooks = [{ id = "zendev-message-check", stages = ["commit-msg"] }]
